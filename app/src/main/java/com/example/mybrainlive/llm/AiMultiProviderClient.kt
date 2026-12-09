@@ -52,10 +52,11 @@ class AiMultiProviderClient {
         telemetry: EegTelemetry?,
         recordedSamples: List<EegTelemetry>,
         userMessage: String,
-        conversationHistory: List<ChatMessage>
+        conversationHistory: List<ChatMessage>,
+        tranceContextSummary: String? = null,
     ): String = withContext(Dispatchers.IO) {
 
-        val systemPrompt = buildSystemPrompt(dataSource, telemetry, recordedSamples)
+        val systemPrompt = buildSystemPrompt(dataSource, telemetry, recordedSamples, tranceContextSummary)
 
         return@withContext when (provider) {
             AiProvider.LOCAL -> callOpenAiCompatibleApi(
@@ -103,9 +104,15 @@ class AiMultiProviderClient {
     private fun buildSystemPrompt(
         dataSource: AiDataSource,
         telemetry: EegTelemetry?,
-        recordedSamples: List<EegTelemetry>
+        recordedSamples: List<EegTelemetry>,
+        tranceContextSummary: String? = null,
     ): String {
-        val baseHeader = "Tu es un assistant neuroscientifique et coach de biofeedback expert intégré dans l'application MyBrainLive."
+        val baseHeader = "Tu es un assistant neuroscientifique et coach de biofeedback expert en EEG, hypnose et transe cognitive auto-induite (TCAI) intégré dans l'application MyBrainLive."
+        val tranceBlock = if (!tranceContextSummary.isNullOrBlank()) {
+            "\n\nCONTEXTE TRANSE & AUTO-HYPNOSE (Biomarqueurs & Journal):\n$tranceContextSummary"
+        } else {
+            ""
+        }
 
         return if (dataSource == AiDataSource.LIVE) {
             if (telemetry != null) {
@@ -116,12 +123,12 @@ class AiMultiProviderClient {
                 - Attention eSense: ${telemetry.attention} / 100
                 - Méditation eSense: ${telemetry.meditation} / 100
                 - Ajustement Casque: ${telemetry.signalFitPercent}%
-                - Bandes d'ondes EEG: Delta=${telemetry.eegBands.delta}, Theta=${telemetry.eegBands.theta}, Low Alpha=${telemetry.eegBands.lowAlpha}, High Alpha=${telemetry.eegBands.highAlpha}, Low Beta=${telemetry.eegBands.lowBeta}, High Beta=${telemetry.eegBands.highBeta}, Low Gamma=${telemetry.eegBands.lowGamma}, Mid Gamma=${telemetry.eegBands.midGamma}.
+                - Bandes d'ondes EEG: Delta=${telemetry.eegBands.delta}, Theta=${telemetry.eegBands.theta}, Low Alpha=${telemetry.eegBands.lowAlpha}, High Alpha=${telemetry.eegBands.highAlpha}, Low Beta=${telemetry.eegBands.lowBeta}, High Beta=${telemetry.eegBands.highBeta}, Low Gamma=${telemetry.eegBands.lowGamma}, Mid Gamma=${telemetry.eegBands.midGamma}.$tranceBlock
                 
                 Donne des conseils personnalisés, clairs et scientifiques basés sur ces métriques.
                 """.trimIndent()
             } else {
-                "$baseHeader Aucun casque EEG n'est connecté actuellement en direct. Réponds aux questions générales sur les ondes cérébrales et le biofeedback."
+                "$baseHeader Aucun casque EEG n'est connecté actuellement en direct.$tranceBlock\nRéponds aux questions générales sur les ondes cérébrales, le biofeedback, l'hypnose et la transe cognitive."
             }
         } else {
             if (recordedSamples.isNotEmpty()) {
@@ -133,12 +140,12 @@ class AiMultiProviderClient {
                 - Nombre d'échantillons: ${recordedSamples.size}
                 - Attention moyenne: $avgAtt / 100
                 - Méditation moyenne: $avgMed / 100
-                - Premier échantillon: ${recordedSamples.first().deviceType}
+                - Premier échantillon: ${recordedSamples.first().deviceType}$tranceBlock
                 
                 Analyse l'évolution de cette session enregistrée et réponds aux questions de l'utilisateur sur son profil neurophysiologique.
                 """.trimIndent()
             } else {
-                "$baseHeader Aucune session enregistrée ou importée n'est chargée actuellement."
+                "$baseHeader Aucune session enregistrée ou importée n'est chargée actuellement.$tranceBlock"
             }
         }
     }

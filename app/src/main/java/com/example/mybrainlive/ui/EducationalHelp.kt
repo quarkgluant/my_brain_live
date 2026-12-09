@@ -180,6 +180,34 @@ object EducationalTopics {
             "Lotte, F., et al. (2018). A review of classification algorithms for EEG-based brain-computer interfaces. Journal of Neural Engineering, 15(3), 031005."
         )
     )
+
+    val TRANCE_HYPNOSIS = EducationalTopic(
+        title = "Transe Cognitive (TCAI) & Auto-Hypnose EEG",
+        beginnerSteps = listOf(
+            "Ce module combine des sons stéréo doux (battements binauraux + tambour organique lent) avec votre activité cérébrale en direct pour vous aider à entrer progressivement dans un état d'absorption profonde (hypnose ou transe cognitive).",
+            "🎧 Utilisez obligatoirement un casque audio stéréo : chaque oreille reçoit une fréquence légèrement différente (porteuse 100–200 Hz). Votre cerveau perçoit un rythme lent (< 10 Hz) qui accompagne le relâchement.",
+            "✨ L'objectif final (méthode Corine Sombrun) : utiliser les boucles sonores comme une simple amorce, repérer votre propre déclencheur corporel ou sonore ('inducteur'), puis laisser le son s'estomper pour entrer en état modifié en autonomie."
+        ),
+        intermediateSteps = listOf(
+            "Protocole Alpha → Theta (Gruzelier & Jensen) : les yeux fermés, l'augmentation des ondes Theta frontales (FP1/FPz) combinée à la baisse du High Beta (mental analytique) conduit au 'Crossover' (Theta > Alpha), associé à la suggestibilité hypnotique et à l'imagerie spontanée.",
+            "🥁 Tambour ~4–4,5 Hz & Découplage Perceptif (Hove 2016 ; Gordon 2026) : un rythme prévisible autour de 4 Hz favorise à la fois le suivi neuronal Theta et le 'gating' auditif, permettant au cerveau de couper les distractions externes pour amplifier l'expérience interne.",
+            "📉 Estompage en Auto-Induction : en mode Auto-Induction, dès que votre EEG maintient l'état cible pendant 45 s, le moteur diminue progressivement le volume sonore et ne le remonte doucement qu'en cas de décrochage."
+        ),
+        advancedSteps = listOf(
+            "Les travaux du Coma Science Group (Univ. de Liège — Gosseries, Vanhaudenhuyse, Laureys, Sombrun) montrent que la Transe Cognitive Auto-Induite (TCAI) se distingue de la simple relaxation par une modulation autonome spécifique, une modification de la réactivité corticale (TMS-EEG) et une baisse de synergie Delta/Theta/Alpha.",
+            "📐 Composante Apériodique 1/f & Entropie (Oswald, Jerbi, Sombrun et al., 2025) : la pente spectrale apériodique β (P(f) ∝ 1/f^β) et l'entropie spectrale constituent des discriminants majeurs entre repos et TCAI par rapport à la baseline individuelle.",
+            "🧠 Amorçage Neurofeedback Hypnotique (Jensen et al., 2016, 2018) : l'entraînement préalable du Theta frontal gauche/médian par neurofeedback EEG améliore significativement la réponse aux séances d'auto-hypnose en essai clinique randomisé."
+        ),
+        scientificReferences = listOf(
+            "Flor-Henry, P., Shapiro, Y., & Sombrun, C. (2017). Brain changes during a shamanic trance. Cogent Psychology, 4(1), 1313522.",
+            "Gosseries, O., Sombrun, C., Vanhaudenhuyse, A., Laureys, S., et al. (2020). Behavioural and brain responses in cognitive trance: A TMS-EEG case study. Clinical Neurophysiology, 131(2), 586-588.",
+            "Oswald, V., Jerbi, K., Sombrun, C., Vanhaudenhuyse, A., & Gosseries, O. (2025). Exploring aperiodic, complexity and entropic brain changes during non-ordinary states of consciousness. arXiv:2509.19254.",
+            "Jensen, M. P., et al. (2016, 2018). Use of Neurofeedback to Enhance Response to Hypnotic Analgesia / Hypnosis Treatment. Int J Clin Exp Hypn.",
+            "Gruzelier, J. H. (2009). A theory of alpha/theta neurofeedback, creative performance enhancement, long distance functional connectivity and psychological integration. Cognitive Processing, 10, S101-S109.",
+            "Hove, M. J., et al. (2016). Brain Network Reconfiguration and Perceptual Decoupling During an Absorptive State of Consciousness. Cerebral Cortex, 26(7), 3116-3124.",
+            "Gordon, Y., Karvat, G., Dagan, N., & Landau, A. N. (2026). Neural tracking at theta predicts drumming-induced altered states of consciousness. Scientific Reports, 16, 10204."
+        )
+    )
 }
 
 @Composable

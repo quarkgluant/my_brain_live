@@ -45,6 +45,7 @@ import androidx.compose.material.icons.automirrored.filled.BluetoothSearching
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothConnected
 import androidx.compose.material.icons.filled.Clear
@@ -62,6 +63,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.runtime.LaunchedEffect
@@ -163,7 +165,8 @@ fun EegDashboardScreen(viewModel: EegViewModel) {
                                     0 -> "Connexion Casques & Capteurs BT"
                                     1 -> "Spectre & Métriques EEG"
                                     2 -> "Visualisation Graphique Temporel"
-                                    else -> "Analyse IA Local (LM Studio)"
+                                    3 -> "Transe Cognitive & Auto-Hypnose"
+                                    else -> "Analyse & Coaching Neuro-IA"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -185,24 +188,30 @@ fun EegDashboardScreen(viewModel: EegViewModel) {
                     selected = activeScreenTab == 0,
                     onClick = { activeScreenTab = 0 },
                     icon = { Icon(Icons.Default.Bluetooth, contentDescription = null) },
-                    label = { Text("Connexion", maxLines = 1, softWrap = false) }
+                    label = { Text("BT", maxLines = 1, softWrap = false) }
                 )
                 NavigationBarItem(
                     selected = activeScreenTab == 1,
                     onClick = { activeScreenTab = 1 },
                     icon = { Icon(Icons.Default.Psychology, contentDescription = null) },
-                    label = { Text("Ondes EEG", maxLines = 1, softWrap = false) }
+                    label = { Text("Ondes", maxLines = 1, softWrap = false) }
                 )
                 NavigationBarItem(
                     selected = activeScreenTab == 2,
                     onClick = { activeScreenTab = 2 },
                     icon = { Icon(Icons.AutoMirrored.Filled.ShowChart, contentDescription = null) },
-                    label = { Text("Graphiques", maxLines = 1, softWrap = false) }
+                    label = { Text("Graphes", maxLines = 1, softWrap = false) }
                 )
                 NavigationBarItem(
                     selected = activeScreenTab == 3,
                     onClick = { activeScreenTab = 3 },
-                    icon = { Icon(Icons.Default.Psychology, contentDescription = null) },
+                    icon = { Icon(Icons.Default.SelfImprovement, contentDescription = null) },
+                    label = { Text("Transe", maxLines = 1, softWrap = false) }
+                )
+                NavigationBarItem(
+                    selected = activeScreenTab == 4,
+                    onClick = { activeScreenTab = 4 },
+                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
                     label = { Text("IA", maxLines = 1, softWrap = false) }
                 )
             }
@@ -701,7 +710,16 @@ fun EegDashboardScreen(viewModel: EegViewModel) {
                 }
 
                 3 -> {
-                    // TAB 3: PAGE DÉDIÉE ANALYSE & DISCUSSION IA MULTI-PROVIDER
+                    // TAB 3: MODE TRANSE COGNITIVE (TCAI) & AUTO-HYPNOSE EN BOUCLE FERMÉE
+                    TranceBiofeedbackScreen(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        onOpenAiTab = { activeScreenTab = 4 },
+                    )
+                }
+
+                4 -> {
+                    // TAB 4: PAGE DÉDIÉE ANALYSE & DISCUSSION IA MULTI-PROVIDER
                     AiMultiProviderPage(uiState = uiState, viewModel = viewModel)
                 }
             }
