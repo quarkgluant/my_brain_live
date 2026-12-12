@@ -76,6 +76,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mybrainlive.bluetooth.EegUiState
@@ -193,7 +194,10 @@ fun TranceBiofeedbackScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f),
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Tune,
                                 contentDescription = null,
@@ -206,14 +210,19 @@ fun TranceBiofeedbackScreen(
                                     text = "Mixeur Audio Stéréo & Boucle Fermée",
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     text = "Porteuse ${trance.carrierFreqHz.toInt()} Hz • Tempo ${String.format(Locale.US, "%.1f", trance.currentBeatFreqHz)} Hz • ${if (trance.drumEnabled) "Tambour ON" else "Tambour OFF"}",
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Icon(
                             imageVector = if (showAudioMixer) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                             contentDescription = null,
@@ -260,7 +269,13 @@ fun TranceBiofeedbackScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Tambour chamanique synthétisé (~4–4,5 Hz)", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                Text(
+                                    text = "Tambour chamanique synthétisé (~4–4,5 Hz)",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Switch(
                                     checked = trance.drumEnabled,
                                     onCheckedChange = { viewModel.setTranceDrumEnabled(it) },
@@ -307,7 +322,13 @@ fun TranceBiofeedbackScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Bruit rose doux (découplage perceptif)", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                Text(
+                                    text = "Bruit rose doux (découplage perceptif)",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Switch(
                                     checked = trance.pinkNoiseEnabled,
                                     onCheckedChange = { viewModel.setTrancePinkNoiseEnabled(it) },
@@ -449,9 +470,10 @@ private fun TranceProtocolCard(
                 EducationalHelpButton(topic = EducationalTopics.TRANCE_HYPNOSIS)
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 TranceProtocol.entries.forEach { protocol ->
                     val isSelected = selectedProtocol == protocol
@@ -465,9 +487,9 @@ private fun TranceProtocolCard(
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1,
                                 softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -549,6 +571,7 @@ private fun TranceSessionControllerCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = phaseColor.copy(alpha = 0.18f),
@@ -565,6 +588,8 @@ private fun TranceSessionControllerCard(
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
                         color = phaseColor,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
@@ -668,6 +693,7 @@ private fun TranceSessionControllerCard(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
                                     text = if (supportPct < 90) {
@@ -677,13 +703,17 @@ private fun TranceSessionControllerCard(
                                     },
                                     color = Color(0xFFFDE047),
                                     fontSize = 10.sp,
+                                    modifier = Modifier.weight(1f),
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "$supportPct%",
                                     color = Color(0xFFFDE047),
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                             }
                             LinearProgressIndicator(
@@ -708,14 +738,23 @@ private fun TranceSessionControllerCard(
                     Button(
                         onClick = { viewModel.startTranceSession() },
                         modifier = Modifier.weight(1.3f),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Démarrer la séance", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Démarrer la séance",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     OutlinedButton(
                         onClick = { viewModel.toggleTranceAudioPreview() },
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     ) {
                         Icon(
                             imageVector = if (trance.isAudioPlaying) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
@@ -723,7 +762,13 @@ private fun TranceSessionControllerCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (trance.isAudioPlaying) "Stop son" else "Écouter", fontSize = 12.sp)
+                        Text(
+                            text = if (trance.isAudioPlaying) "Stop son" else "Écouter",
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             } else {
@@ -738,7 +783,7 @@ private fun TranceSessionControllerCard(
                     ) {
                         Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Phase suiv.", fontSize = 11.sp, maxLines = 1)
+                        Text("Phase suiv.", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     if (phase != TranceSessionPhase.RE_EMERGENCE) {
                         OutlinedButton(
@@ -746,7 +791,7 @@ private fun TranceSessionControllerCard(
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                         ) {
-                            Text("Retour 90s", fontSize = 11.sp, maxLines = 1)
+                            Text("Retour 90s", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     Button(
@@ -757,7 +802,7 @@ private fun TranceSessionControllerCard(
                     ) {
                         Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Arrêter", fontSize = 11.sp, maxLines = 1)
+                        Text("Arrêter", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -841,6 +886,8 @@ private fun EyesClosedMarkerZoneCard(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(vertical = 6.dp, horizontal = 2.dp),
                                 maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -889,7 +936,10 @@ private fun TranceBiomarkersCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Icon(
                         imageVector = Icons.Default.GraphicEq,
                         contentDescription = null,
@@ -901,27 +951,66 @@ private fun TranceBiomarkersCard(
                         text = "Biomarqueurs EEG de Transe",
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (hasLiveEeg) "Signal Live" else "En attente EEG",
+                    fontSize = 10.sp,
+                    color = if (hasLiveEeg) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
 
-                if (m.isCrossoverActive) {
-                    Surface(
-                        color = Color(0xFF10B981).copy(alpha = 0.22f),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Text(
-                            text = "✨ CROSSOVER Θ > α",
-                            color = Color(0xFF10B981),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                    }
-                } else {
+            // Bandeau horizontal fixe de statut Crossover (hauteur constante, ne saute jamais)
+            val crossoverBg = if (m.isCrossoverActive) {
+                Color(0xFF10B981).copy(alpha = 0.20f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            }
+            val crossoverTextColor = if (m.isCrossoverActive) {
+                Color(0xFF10B981)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Surface(
+                color = crossoverBg,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = if (hasLiveEeg) "Signal Live" else "En attente EEG",
-                        fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = if (m.isCrossoverActive) {
+                            "✨ CROSSOVER Θ > α ACTIF"
+                        } else {
+                            "Crossover Θ > α : en attente"
+                        },
+                        color = crossoverTextColor,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Θ/α = ${String.format(Locale.US, "%.2f", m.thetaAlphaRatio)}",
+                        color = crossoverTextColor,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -933,16 +1022,22 @@ private fun TranceBiomarkersCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Indice de Profondeur : ${m.tranceDepthScore} / 100",
+                    text = "Profondeur : ${m.tranceDepthScore} / 100",
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     color = if (m.isTranceZone) Color(0xFF10B981) else Color(0xFF38BDF8),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Pic : ${trance.peakDepthScore}% • Crossovers : ${trance.crossoverCount}",
+                    text = "Pic ${trance.peakDepthScore}% • Crossovers ${trance.crossoverCount}",
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
             LinearProgressIndicator(
@@ -1262,18 +1357,20 @@ private fun TranceJournalDraftCard(
                 Button(
                     onClick = { viewModel.saveTranceJournalEntry() },
                     modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Enregistrer", fontSize = 12.sp)
+                    Text("Enregistrer", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onAnalyzeAi,
                     modifier = Modifier.weight(1.1f),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Analyser via IA", fontSize = 12.sp)
+                    Text("Analyser via IA", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -1307,7 +1404,11 @@ private fun TranceJournalHistoryItem(
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = onDelete, modifier = Modifier.size(24.dp)) {
                     Icon(
                         imageVector = Icons.Default.Delete,
