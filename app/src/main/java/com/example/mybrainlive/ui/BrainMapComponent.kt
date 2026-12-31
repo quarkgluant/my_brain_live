@@ -12,6 +12,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +67,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mybrainlive.audio.MeditationTonePlayer
@@ -112,6 +115,7 @@ object Standard1020Nodes {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InteractiveBrainMapCard(
     uiState: EegUiState,
@@ -166,7 +170,10 @@ fun InteractiveBrainMapCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Psychology,
                         contentDescription = null,
@@ -177,17 +184,20 @@ fun InteractiveBrainMapCard(
                     Text(
                         text = "Cartographie Topographique Cérébrale",
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 EducationalHelpButton(topic = EducationalTopics.RAW_WAVE)
             }
 
             // Target Selector & Comparison Mode Toggle
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 NeurofeedbackTarget.entries.forEach { t ->
                     val isSelected = uiState.neurofeedbackTarget == t
@@ -198,10 +208,12 @@ fun InteractiveBrainMapCard(
                             Text(
                                 text = t.shortName,
                                 fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
-                        },
-                        modifier = Modifier.weight(1f)
+                        }
                     )
                 }
 
@@ -212,7 +224,10 @@ fun InteractiveBrainMapCard(
                         Text(
                             text = if (isComparisonMode) "Comparatif 📊" else "Vue Unique 🧠",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 )
@@ -228,8 +243,12 @@ fun InteractiveBrainMapCard(
                     text = "${target.label} : $score / 100",
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = activeColor
+                    color = activeColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.width(8.dp))
 
                 if (isComparisonMode) {
                     val sign = if (deltaPct >= 0) "+" else ""
@@ -238,13 +257,17 @@ fun InteractiveBrainMapCard(
                         text = "Évolution : $sign$deltaPct%",
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
-                        color = deltaColor
+                        color = deltaColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 } else {
                     Text(
                         text = if (telemetry?.isHeadsetConnected == true) "Signal Actif" else "Mode Démo",
                         fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -273,7 +296,10 @@ fun InteractiveBrainMapCard(
                             text = "Avant / Repos ($baselineScore%)",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         TopographicalBrainCanvas(
@@ -301,7 +327,10 @@ fun InteractiveBrainMapCard(
                             text = "En direct / Actuel ($score%)",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = activeColor
+                            color = activeColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         TopographicalBrainCanvas(
@@ -588,6 +617,7 @@ private fun createBrainSilhouettePath(cx: Float, cy: Float, w: Float, h: Float):
 /**
  * Panneau complet Neurofeedback : Vumètre Analogique avec Rémanence/Flou et Contrôles Audio
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NeurofeedbackVuMeterPanel(
     uiState: EegUiState,
@@ -628,7 +658,10 @@ fun NeurofeedbackVuMeterPanel(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = null,
@@ -639,9 +672,12 @@ fun NeurofeedbackVuMeterPanel(
                     Text(
                         text = "Vumètre Analogique & Biofeedback Sonore",
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 Switch(
                     checked = uiState.audioFeedbackEnabled,
                     onCheckedChange = { viewModel.toggleAudioFeedback() }
@@ -649,10 +685,10 @@ fun NeurofeedbackVuMeterPanel(
             }
 
             // Audio Mode Chips: Continuous vs Chime
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 AudioBiofeedbackMode.entries.forEach { mode ->
                     val isSelected = uiState.audioBiofeedbackMode == mode
@@ -665,10 +701,10 @@ fun NeurofeedbackVuMeterPanel(
                                 fontSize = 11.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1,
-                                softWrap = false
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
-                        },
-                        modifier = Modifier.weight(1f)
+                        }
                     )
                 }
             }
@@ -695,8 +731,12 @@ fun NeurofeedbackVuMeterPanel(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.width(8.dp))
 
                 OutlinedButton(
                     onClick = {
@@ -715,7 +755,7 @@ fun NeurofeedbackVuMeterPanel(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Tester le son", fontSize = 11.sp)
+                    Text("Tester le son", fontSize = 11.sp, maxLines = 1, softWrap = false)
                 }
             }
 

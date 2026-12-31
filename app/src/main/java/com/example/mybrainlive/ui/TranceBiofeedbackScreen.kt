@@ -91,7 +91,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TranceBiofeedbackScreen(
     uiState: EegUiState,
@@ -138,6 +137,7 @@ fun TranceBiofeedbackScreen(
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.weight(1f),
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
                         EducationalHelpButton(topic = EducationalTopics.TRANCE_HYPNOSIS)
                     }
                 }
@@ -243,6 +243,7 @@ fun TranceBiofeedbackScreen(
                                     Text("Boucle fermée adaptative (EEG → Tempo)", fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                     Text("Adapte la descente au lâcher-prise frontal", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Switch(
                                     checked = trance.closedLoopAdaptiveEnabled,
                                     onCheckedChange = { viewModel.setTranceClosedLoopEnabled(it) },
@@ -258,6 +259,7 @@ fun TranceBiofeedbackScreen(
                                     Text("Micro-carillon doux au Crossover Θ > α", fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                     Text("Signal discret non intrusif (cooldown 15 s)", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Switch(
                                     checked = trance.crossoverChimeEnabled,
                                     onCheckedChange = { viewModel.setTranceCrossoverChimeEnabled(it) },
@@ -399,7 +401,10 @@ private fun TranceSafetyCard(onAcknowledge: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = null,
@@ -412,8 +417,11 @@ private fun TranceSafetyCard(onAcknowledge: () -> Unit) {
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 EducationalHelpButton(topic = EducationalTopics.TRANCE_HYPNOSIS)
             }
             Text(
@@ -429,12 +437,13 @@ private fun TranceSafetyCard(onAcknowledge: () -> Unit) {
                 modifier = Modifier.align(Alignment.End),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             ) {
-                Text("J'ai compris", fontSize = 12.sp)
+                Text("J'ai compris", fontSize = 12.sp, maxLines = 1, softWrap = false)
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TranceProtocolCard(
     selectedProtocol: TranceProtocol,
@@ -453,7 +462,10 @@ private fun TranceProtocolCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Icon(
                         imageVector = Icons.Default.SelfImprovement,
                         contentDescription = null,
@@ -465,8 +477,11 @@ private fun TranceProtocolCard(
                         text = "Protocole d'Induction",
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 EducationalHelpButton(topic = EducationalTopics.TRANCE_HYPNOSIS)
             }
 
@@ -527,6 +542,7 @@ private fun TranceProtocolCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TranceSessionControllerCard(
     uiState: EegUiState,
@@ -564,6 +580,8 @@ private fun TranceSessionControllerCard(
                         text = "Séance Guidée (4 Phases)",
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "${phase.title} — ${phase.subtitle}",
@@ -633,6 +651,8 @@ private fun TranceSessionControllerCard(
                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                             color = if (isCurrent || isDone) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -640,21 +660,31 @@ private fun TranceSessionControllerCard(
 
             // Duration selector when IDLE/COMPLETED
             if (!trance.isSessionActive) {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Durée :",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                     listOf(10, 15, 25).forEach { mins ->
                         FilterChip(
                             selected = trance.sessionDurationMinutes == mins,
                             onClick = { viewModel.setTranceSessionDuration(mins) },
-                            label = { Text("$mins min", fontSize = 11.sp) },
+                            label = {
+                                Text(
+                                    text = "$mins min",
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            },
                         )
                     }
                 }
@@ -672,19 +702,27 @@ private fun TranceSessionControllerCard(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Tempo / Battement : ${String.format(Locale.US, "%.2f", trance.currentBeatFreqHz)} Hz",
+                                text = "Tempo : ${String.format(Locale.US, "%.2f", trance.currentBeatFreqHz)} Hz",
                                 color = Color(0xFF00E5FF),
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Reste phase : ${formatMinSec(trance.phaseRemainingSeconds)}",
+                                text = "Reste : ${formatMinSec(trance.phaseRemainingSeconds)}",
                                 color = Color(0xFFCBD5E1),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
 
@@ -779,17 +817,17 @@ private fun TranceSessionControllerCard(
                     OutlinedButton(
                         onClick = { viewModel.skipCurrentTrancePhase() },
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                     ) {
                         Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Phase suiv.", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text("Suiv.", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     if (phase != TranceSessionPhase.RE_EMERGENCE) {
                         OutlinedButton(
                             onClick = { viewModel.stopTranceSession(withReEmergence = true) },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1.1f),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                         ) {
                             Text("Retour 90s", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
@@ -797,11 +835,11 @@ private fun TranceSessionControllerCard(
                     Button(
                         onClick = { viewModel.stopTranceSession(withReEmergence = false) },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.weight(0.9f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                     ) {
                         Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text("Arrêter", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -914,6 +952,7 @@ private fun EyesClosedMarkerZoneCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TranceBiomarkersCard(
     uiState: EegUiState,
@@ -1110,9 +1149,10 @@ private fun TranceBiomarkersCard(
             )
 
             // Legend
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 LegendDot(color = Color(0xFF10B981), label = "Profondeur")
                 LegendDot(color = Color(0xFF00E5FF), label = "Ratio Θ/α")
@@ -1145,6 +1185,8 @@ private fun BiomarkerTile(
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = value,
@@ -1152,12 +1194,17 @@ private fun BiomarkerTile(
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 color = accentColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 fontSize = 9.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -1173,7 +1220,13 @@ private fun LegendDot(color: Color, label: String) {
                 .background(color),
         )
         Spacer(modifier = Modifier.width(4.dp))
-        Text(text = label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            fontSize = 10.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 
@@ -1330,7 +1383,15 @@ private fun TranceJournalDraftCard(
                     FilterChip(
                         selected = isSelected,
                         onClick = { viewModel.toggleDraftPhenomenologyTag(tag) },
-                        label = { Text(tag, fontSize = 10.sp) },
+                        label = {
+                            Text(
+                                text = tag,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                     )
                 }
             }

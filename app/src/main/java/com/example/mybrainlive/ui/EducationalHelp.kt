@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -315,7 +316,8 @@ fun EducationalHelpDialog(
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                softWrap = false
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -411,7 +413,10 @@ fun EducationalHelpDialog(
                                     Text(
                                         text = "En savoir plus (Étape ${currentStep + 2}/${currentStepsList.size})",
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             } else if (currentStep > 0) {
@@ -432,7 +437,7 @@ fun EducationalHelpDialog(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Réduire les détails", fontSize = 11.sp)
+                                    Text("Réduire les détails", fontSize = 11.sp, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -473,7 +478,7 @@ fun EducationalHelpDialog(
         },
         confirmButton = {
             Button(onClick = onDismiss) {
-                Text("Compris")
+                Text("Compris", maxLines = 1, softWrap = false)
             }
         }
     )
