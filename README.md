@@ -141,21 +141,42 @@ app/src/main/java/com/example/mybrainlive/
 - **Android SDK**: `minSdk = 26` (Android 8.0 Oreo), `compileSdk / targetSdk = 37`, Java 11
 - **Permissions**: Bluetooth (`BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, legacy BT/Location for discovery), `INTERNET` (for local/cloud LLM requests).
 
-### 5. Build & Run
+### 5. Developer Setup, Build & Run
+
+#### Prerequisites
+
+- **Git** — to clone the repository.
+- **Android Studio** *(recent version supporting **AGP 9.5+ / Gradle 9.6**)* — recommended; it automatically manages the Android SDK, Gradle sync, and device deployment.
+- **Android SDK Platform 37** (`compileSdk = 37`) & **Android SDK Build-Tools** — installed via Android Studio (*Settings → Languages & Frameworks → Android SDK*) or `sdkmanager`.
+- **JDK 25** *(configured for the Gradle daemon in `gradle/gradle-daemon-jvm.properties`; Gradle automatically downloads it via Foojay if not installed locally, while Java bytecode targets Java 11)*.
+- **A physical Android device** *(Android 8.0+ / API 26+)* — strongly recommended over an emulator because Android emulators cannot connect to physical Bluetooth EEG headsets.
+  - Enable **Developer Options** on your phone (*Settings → About phone → tap "Build number" 7 times*).
+  - Enable **USB debugging** (*Settings → System → Developer options → USB debugging*) and connect your phone via USB (accept the RSA fingerprint prompt on the phone).
+
+#### Option A — Using Android Studio (Recommended)
+
+1. Clone the repository and open the folder in **Android Studio** (*File → Open*).
+2. Wait for **Gradle Sync** to finish (it downloads dependencies and SDK components automatically).
+3. Select your connected Android phone in the top toolbar and click **Run ▶** (`app`).
+
+#### Option B — From the Command Line
+
+> Make sure `ANDROID_HOME` (or `sdk.dir` in `local.properties`) points to your Android SDK folder.
 
 ```bash
-# Clone the repository
+# 1. Clone the repository
 git clone https://github.com/quarkgluant/my_brain_live.git
 cd my_brain_live
 
-# Build the debug APK
+# 2. Build the debug APK (output: app/build/outputs/apk/debug/app-debug.apk)
 ./gradlew :app:assembleDebug
 
-# Install on a connected Android device
+# 3. Install directly onto a USB-connected Android device
 ./gradlew :app:installDebug
-```
 
-> Or open the project directly in **Android Studio** and run the `app` configuration on a physical Android device (recommended for Bluetooth EEG headsets and stereo headphones).
+# (Optional) Build a release APK locally
+./gradlew :app:assembleRelease
+```
 
 ### 6. Safety & Medical Disclaimer
 
@@ -325,25 +346,46 @@ app/src/main/java/com/example/mybrainlive/
     └── theme/                       # Thème Material 3 et typographie
 ```
 
-### 4. Prérequis & Compilation
+### 4. Installation Développeur, Prérequis & Compilation
 
 - **Stack** : Kotlin, Jetpack Compose, Material 3, Coroutines/`StateFlow`, OkHttp 4.12
-- **SDK Android** : `minSdk = 26` (Android 8.0+), `compileSdk / targetSdk = 37`, Java 11
+- **SDK Android** : `minSdk = 26` (Android 8.0+), `compileSdk / targetSdk = 37`, bytecode Java 11
 - **Permissions** : Bluetooth (`BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, permissions BT/Localisation sur Android ≤ 11), `INTERNET` (requêtes IA locales ou cloud).
 
+#### De quoi avez-vous besoin ?
+
+- **Git** — pour cloner le dépôt.
+- **Android Studio** *(version récente compatible **AGP 9.5+ / Gradle 9.6**)* — recommandé, il gère automatiquement le SDK Android, la synchronisation Gradle et le déploiement.
+- **Android SDK Platform 37** (`compileSdk = 37`) et **Android SDK Build-Tools** — installables depuis Android Studio (*Settings → Languages & Frameworks → Android SDK*) ou via `sdkmanager`.
+- **JDK 25** *(configuré pour le daemon Gradle dans `gradle/gradle-daemon-jvm.properties` ; Gradle le télécharge automatiquement si besoin)*.
+- **Un smartphone Android physique** *(Android 8.0+ / API 26+)* — indispensable pour tester le Bluetooth avec un casque EEG réel (les émulateurs Android ne gèrent pas le Bluetooth matériel).
+  - Activez les **Options pour les développeurs** (*Paramètres → À propos du téléphone → appuyer 7 fois sur « Numéro de build »*).
+  - Activez le **Débogage USB** (*Paramètres → Système → Options pour les développeurs → Débogage USB*), branchez le téléphone en USB et validez la clé RSA affichée sur l'écran.
+
+#### Option A — Via Android Studio (Recommandé)
+
+1. Clonez le dépôt puis ouvrez le dossier dans **Android Studio** (*File → Open*).
+2. Laissez **Gradle Sync** télécharger les dépendances et configurer le projet.
+3. Sélectionnez votre téléphone Android dans la barre d'outils en haut puis cliquez sur **Run ▶** (`app`).
+
+#### Option B — En ligne de commande
+
+> Assurez-vous que la variable `ANDROID_HOME` (ou `sdk.dir` dans `local.properties`) pointe vers votre dossier Android SDK.
+
 ```bash
-# Cloner le dépôt
+# 1. Cloner le dépôt
 git clone https://github.com/quarkgluant/my_brain_live.git
 cd my_brain_live
 
-# Compiler l'APK debug
+# 2. Compiler l'APK debug (généré dans app/build/outputs/apk/debug/app-debug.apk)
 ./gradlew :app:assembleDebug
 
-# Installer sur un appareil Android connecté
+# 3. Installer directement sur le téléphone Android branché en USB
 ./gradlew :app:installDebug
-```
 
-> Vous pouvez également ouvrir directement le dossier dans **Android Studio** et lancer la configuration `app` sur un smartphone physique (recommandé pour le Bluetooth et l'écoute au casque stéréo).
+# (Optionnel) Compiler un APK release en local
+./gradlew :app:assembleRelease
+```
 
 ### 5. Précautions d'usage & Avertissement
 
