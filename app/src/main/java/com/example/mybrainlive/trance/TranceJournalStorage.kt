@@ -89,7 +89,7 @@ object TranceJournalStorage {
                     ),
                 )
             }
-            result
+            result.take(TranceSessionHistory.MAX_SAVED_SESSIONS)
         } catch (_: Exception) {
             emptyList()
         }
@@ -98,7 +98,7 @@ object TranceJournalStorage {
     fun saveEntries(context: Context, entries: List<TranceJournalEntry>) {
         try {
             val arr = JSONArray()
-            entries.take(50).forEach { entry ->
+            entries.take(TranceSessionHistory.MAX_SAVED_SESSIONS).forEach { entry ->
                 val obj = JSONObject().apply {
                     put("id", entry.id)
                     put("timestamp", entry.timestamp)

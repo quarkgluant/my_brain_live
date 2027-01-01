@@ -136,6 +136,51 @@ data class TranceJournalEntry(
     val markers: List<TranceMarker>,
 )
 
+/**
+ * Gestion pure de l'historique glissant des 5 dernières sessions de transe enregistrées automatiquement.
+ */
+object TranceSessionHistory {
+    const val MAX_SAVED_SESSIONS = 5
+
+    /**
+     * Ajoute une nouvelle session en tête de liste et conserve au maximum [maxSessions] sessions.
+     */
+    fun appendAndTrim(
+        existing: List<TranceJournalEntry>,
+        newEntry: TranceJournalEntry,
+        maxSessions: Int = MAX_SAVED_SESSIONS,
+    ): List<TranceJournalEntry> {
+        val withoutSameId = existing.filterNot { it.id == newEntry.id }
+        return (listOf(newEntry) + withoutSameId).take(maxSessions.coerceAtLeast(1))
+    }
+
+    /**
+     * Enrichit sur place la session auto-enregistrée [targetEntryId] (évite les doublons lorsque
+     * l'utilisateur complète son journal après la fin de séance), ou insère une nouvelle entrée sinon.
+     */
+    fun upsertAndTrim(
+        existing: List<TranceJournalEntry>,
+        entry: TranceJournalEntry,
+        targetEntryId: Long?,
+        maxSessions: Int = MAX_SAVED_SESSIONS,
+    ): List<TranceJournalEntry> {
+        if (targetEntryId != null && existing.any { it.id == targetEntryId }) {
+            return existing.map { current ->
+                if (current.id == targetEntryId) {
+                    current.copy(
+                        inducerNote = entry.inducerNote,
+                        phenomenologyTags = entry.phenomenologyTags,
+                        markers = if (entry.markers.isNotEmpty()) entry.markers else current.markers,
+                    )
+                } else {
+                    current
+                }
+            }.take(maxSessions.coerceAtLeast(1))
+        }
+        return appendAndTrim(existing, entry, maxSessions)
+    }
+}
+
 object PhenomenologyCatalog {
     val TAGS = listOf(
         "Absorption profonde",

@@ -86,6 +86,7 @@ import com.example.mybrainlive.trance.TranceJournalEntry
 import com.example.mybrainlive.trance.TranceMarker
 import com.example.mybrainlive.trance.TranceMetrics
 import com.example.mybrainlive.trance.TranceProtocol
+import com.example.mybrainlive.trance.TranceSessionHistory
 import com.example.mybrainlive.trance.TranceSessionPhase
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -365,11 +366,11 @@ fun TranceBiofeedbackScreen(
             )
         }
 
-        // 8. Historique des séances enregistrées
+        // 8. Historique des 5 dernières séances enregistrées automatiquement
         if (trance.journalEntries.isNotEmpty()) {
             item {
                 Text(
-                    text = "Historique & Signatures EEG (${trance.journalEntries.size})",
+                    text = "5 dernières séances enregistrées (${trance.journalEntries.size}/${TranceSessionHistory.MAX_SAVED_SESSIONS})",
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
@@ -1411,10 +1412,21 @@ private fun TranceJournalDraftCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            if (trance.lastAutoSavedEntryId != null) {
+                Text(
+                    text = "✓ Séance enregistrée automatiquement — ajoutez vos ressentis ci-dessus pour la compléter.",
+                    fontSize = 11.sp,
+                    color = Color(0xFF10B981),
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val isUpdatingAutoSaved = trance.lastAutoSavedEntryId != null &&
+                    trance.journalEntries.any { it.id == trance.lastAutoSavedEntryId }
                 Button(
                     onClick = { viewModel.saveTranceJournalEntry() },
                     modifier = Modifier.weight(1f),
@@ -1422,7 +1434,13 @@ private fun TranceJournalDraftCard(
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Enregistrer", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = if (isUpdatingAutoSaved) "Compléter" else "Enregistrer",
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(
                     onClick = onAnalyzeAi,

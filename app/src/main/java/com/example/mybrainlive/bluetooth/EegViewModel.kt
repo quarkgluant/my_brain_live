@@ -19,6 +19,7 @@ import com.example.mybrainlive.trance.TranceJournalStorage
 import com.example.mybrainlive.trance.TranceMarker
 import com.example.mybrainlive.trance.TranceMetrics
 import com.example.mybrainlive.trance.TranceProtocol
+import com.example.mybrainlive.trance.TranceSessionHistory
 import com.example.mybrainlive.trance.TranceSessionPhase
 import com.example.mybrainlive.trance.TranceSignalAnalyzer
 import com.example.mybrainlive.ui.NeurofeedbackTarget
@@ -67,6 +68,7 @@ data class TranceUiState(
     val peakDepthScore: Int = 0,
     val currentSessionMarkers: List<TranceMarker> = emptyList(),
     val journalEntries: List<TranceJournalEntry> = emptyList(),
+    val lastAutoSavedEntryId: Long? = null,
     val draftInducerNote: String = "",
     val draftSelectedTags: Set<String> = emptySet(),
     val safetyDisclaimerAcknowledged: Boolean = false,
@@ -725,6 +727,7 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
             crossoverCount = 0,
             peakDepthScore = 0,
             currentSessionMarkers = emptyList(),
+            lastAutoSavedEntryId = null,
         )
         _uiState.value = _uiState.value.copy(trance = updated)
 
@@ -780,13 +783,17 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
         TranceAudioEngine.stop()
 
         val finalPhase = if (cur.elapsedSeconds >= 10) TranceSessionPhase.COMPLETED else TranceSessionPhase.IDLE
-        _uiState.value = _uiState.value.copy(
-            trance = cur.copy(
-                sessionPhase = finalPhase,
-                isSessionActive = false,
-                isAudioPlaying = false,
-            ),
+        val stoppedState = cur.copy(
+            sessionPhase = finalPhase,
+            isSessionActive = false,
+            isAudioPlaying = false,
         )
+        val finalState = if (finalPhase == TranceSessionPhase.COMPLETED && cur.lastAutoSavedEntryId == null) {
+            autoSaveCompletedTranceSession(stoppedState)
+        } else {
+            stoppedState
+        }
+        _uiState.value = _uiState.value.copy(trance = finalState)
         addLog("Séance Transe / Hypnose arrêtée (${cur.elapsedSeconds} s).")
     }
 
@@ -825,15 +832,14 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun saveTranceJournalEntry() {
-        val cur = _uiState.value.trance
+    private fun buildTranceJournalEntry(cur: TranceUiState): TranceJournalEntry {
         val hist = cur.metricsHistory
         val avgDepth = if (hist.isNotEmpty()) hist.map { it.tranceDepthScore }.average().toInt() else cur.latestMetrics.tranceDepthScore
         val avgRatio = if (hist.isNotEmpty()) hist.map { it.thetaAlphaRatio }.average().toFloat() else cur.latestMetrics.thetaAlphaRatio
         val avgSlope = if (hist.isNotEmpty()) hist.map { it.aperiodicSlope }.average().toFloat() else cur.latestMetrics.aperiodicSlope
         val avgEntropy = if (hist.isNotEmpty()) hist.map { it.spectralEntropy }.average().toFloat() else cur.latestMetrics.spectralEntropy
 
-        val entry = TranceJournalEntry(
+        return TranceJournalEntry(
             protocol = cur.selectedProtocol,
             durationSeconds = maxOf(cur.elapsedSeconds, hist.size),
             peakDepthScore = maxOf(cur.peakDepthScore, cur.latestMetrics.tranceDepthScore),
@@ -846,20 +852,48 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
             phenomenologyTags = cur.draftSelectedTags.toList(),
             markers = cur.currentSessionMarkers,
         )
+    }
 
-        val newEntries = listOf(entry) + cur.journalEntries
+    private fun autoSaveCompletedTranceSession(cur: TranceUiState): TranceUiState {
+        val entry = buildTranceJournalEntry(cur)
+        val newEntries = TranceSessionHistory.appendAndTrim(cur.journalEntries, entry)
+        val ctx = getApplication<Application>().applicationContext
+        TranceJournalStorage.saveEntries(ctx, newEntries)
+        addLog(
+            "Session de transe enregistrée automatiquement (${newEntries.size}/${TranceSessionHistory.MAX_SAVED_SESSIONS} conservées — ${entry.protocol.shortTitle}).",
+        )
+        return cur.copy(
+            journalEntries = newEntries,
+            lastAutoSavedEntryId = entry.id,
+        )
+    }
+
+    fun saveTranceJournalEntry() {
+        val cur = _uiState.value.trance
+        val entry = buildTranceJournalEntry(cur)
+        val wasUpdate = cur.lastAutoSavedEntryId != null && cur.journalEntries.any { it.id == cur.lastAutoSavedEntryId }
+        val newEntries = TranceSessionHistory.upsertAndTrim(
+            existing = cur.journalEntries,
+            entry = entry,
+            targetEntryId = cur.lastAutoSavedEntryId,
+        )
         val ctx = getApplication<Application>().applicationContext
         TranceJournalStorage.saveEntries(ctx, newEntries)
 
         _uiState.value = _uiState.value.copy(
             trance = cur.copy(
                 journalEntries = newEntries,
+                lastAutoSavedEntryId = null,
                 draftInducerNote = "",
                 draftSelectedTags = emptySet(),
                 sessionPhase = if (cur.sessionPhase == TranceSessionPhase.COMPLETED) TranceSessionPhase.IDLE else cur.sessionPhase,
             ),
         )
-        addLog("Séance & inducteurs enregistrés dans le Journal Transe (${entry.protocol.shortTitle}).")
+        if (wasUpdate) {
+            addLog("Notes & ressentis enregistrés sur la dernière séance (${entry.protocol.shortTitle}).")
+        } else {
+            addLog("Séance & inducteurs enregistrés dans le Journal Transe (${entry.protocol.shortTitle}).")
+        }
     }
 
     fun deleteTranceJournalEntry(entryId: Long) {
@@ -868,7 +902,10 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
         val ctx = getApplication<Application>().applicationContext
         TranceJournalStorage.saveEntries(ctx, remaining)
         _uiState.value = _uiState.value.copy(
-            trance = cur.copy(journalEntries = remaining),
+            trance = cur.copy(
+                journalEntries = remaining,
+                lastAutoSavedEntryId = if (cur.lastAutoSavedEntryId == entryId) null else cur.lastAutoSavedEntryId,
+            ),
         )
     }
 
@@ -1018,17 +1055,17 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     tranceTimerJob?.cancel()
                     tranceTimerJob = null
-                    _uiState.value = _uiState.value.copy(
-                        trance = cur.copy(
-                            sessionPhase = TranceSessionPhase.COMPLETED,
-                            isSessionActive = false,
-                            isAudioPlaying = false,
-                            elapsedSeconds = newElapsed,
-                            phaseElapsedSeconds = reEmSec,
-                            phaseRemainingSeconds = 0,
-                        ),
+                    val completedState = cur.copy(
+                        sessionPhase = TranceSessionPhase.COMPLETED,
+                        isSessionActive = false,
+                        isAudioPlaying = false,
+                        elapsedSeconds = newElapsed,
+                        phaseElapsedSeconds = reEmSec,
+                        phaseRemainingSeconds = 0,
                     )
-                    addLog("Séance Transe / Hypnose terminée avec succès. Prêt pour le Journal.")
+                    val savedState = autoSaveCompletedTranceSession(completedState)
+                    _uiState.value = _uiState.value.copy(trance = savedState)
+                    addLog("Séance Transe / Hypnose terminée et sauvegardée automatiquement.")
                     return
                 }
                 else -> {}
@@ -1187,6 +1224,12 @@ class EegViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        val cur = _uiState.value.trance
+        if (cur.isSessionActive && cur.elapsedSeconds >= 10 && cur.lastAutoSavedEntryId == null) {
+            val entry = buildTranceJournalEntry(cur)
+            val newEntries = TranceSessionHistory.appendAndTrim(cur.journalEntries, entry)
+            TranceJournalStorage.saveEntries(getApplication<Application>().applicationContext, newEntries)
+        }
         super.onCleared()
         tranceTimerJob?.cancel()
         TranceAudioEngine.stop()
