@@ -85,9 +85,13 @@ jobs:
             echo "No KEYSTORE_BASE64 secret configured — falling back to debug signing."
           fi
 
-      - name: Build release APK
+      - name: Run Kotest unit tests
         run: |
           chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest
+
+      - name: Build release APK
+        run: |
           ./gradlew :app:assembleRelease \
             -PappVersionName="${{ steps.meta.outputs.version_name }}" \
             -PappVersionCode="${{ steps.meta.outputs.version_code }}"

@@ -119,7 +119,7 @@ object EegExporter {
         }
     }
 
-    private fun parseCsvOrHdf5Session(textContent: String): List<EegTelemetry> {
+    internal fun parseCsvOrHdf5Session(textContent: String): List<EegTelemetry> {
         val list = mutableListOf<EegTelemetry>()
         val lines = textContent.lines()
 
@@ -238,7 +238,7 @@ object EegExporter {
         return name
     }
 
-    private fun writeCsvToStream(os: OutputStream, list: List<EegTelemetry>) {
+    internal fun writeCsvToStream(os: OutputStream, list: List<EegTelemetry>) {
         os.bufferedWriter().use { writer ->
             writer.write("Timestamp_UTC,DeviceType,SignalQuality,Attention,Meditation,RawWave_uV,Delta,Theta,LowAlpha,HighAlpha,LowBeta,HighBeta,LowGamma,MidGamma,PluxChannels\n")
             list.forEach { t ->
@@ -249,7 +249,7 @@ object EegExporter {
         }
     }
 
-    private fun writeHdf5ToStream(os: OutputStream, list: List<EegTelemetry>) {
+    internal fun writeHdf5ToStream(os: OutputStream, list: List<EegTelemetry>) {
         val baos = ByteArrayOutputStream()
         baos.write(byteArrayOf(0x89.toByte(), 'H'.code.toByte(), 'D'.code.toByte(), 'F'.code.toByte(), 0x0D.toByte(), 0x0A.toByte(), 0x1A.toByte(), 0x0A.toByte()))
         baos.write(byteArrayOf(0x00, 0x08, 0x08, 0x00))
@@ -265,7 +265,7 @@ object EegExporter {
         os.write(baos.toByteArray())
     }
 
-    private fun writeJsonToStream(os: OutputStream, list: List<EegTelemetry>) {
+    internal fun writeJsonToStream(os: OutputStream, list: List<EegTelemetry>) {
         os.bufferedWriter().use { writer ->
             writer.write("{\n")
             writer.write("  \"application\": \"MyBrainLive\",\n")
