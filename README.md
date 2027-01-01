@@ -44,6 +44,23 @@ Connect consumer or research Bluetooth EEG headsets, monitor your brainwaves liv
 | **PLUX / BITalino Revolution BT** | Bluetooth Classic SPP / BLE | User-selectable 10–20 node on the interactive brain map |
 | **Generic Bluetooth SPP EEG** | Bluetooth Classic SPP | Fronto-median `FPz` + ear-clip reference `A1` |
 
+### Installing the App (No Coding Required)
+
+You do **not** need to be a developer to install **My Brain Live** on your Android phone or tablet (Android 8.0 or newer).
+
+1. **Download the app file (`.apk`)**
+   - On your Android phone, open the **[Releases page](https://github.com/quarkgluant/my_brain_live/releases)** on GitHub.
+   - Under the latest version, open **Assets** and tap the `.apk` file to download it.  
+   *(If no `.apk` file is listed yet, feel free to request one in [Issues](https://github.com/quarkgluant/my_brain_live/issues), or check the "Build & Run" section below if a developer friend can compile it for you.)*
+2. **Install it on your phone**
+   - Tap the downloaded `.apk` file from your notification bar (or open your **Files / Downloads** app and tap it).
+   - Since the app is not downloaded from the Google Play Store, Android will ask for permission: tap **Settings** → enable **Allow from this source**, then go back and tap **Install**.
+   - If *Google Play Protect* shows a warning about an unrecognized app, tap **More details → Install anyway**.
+3. **Connect your EEG headset**
+   - Turn on your EEG headset and pair it once in your phone's **Settings → Bluetooth** *(if asked for a PIN, try `0000` or `1234`)*.
+   - Open **My Brain Live** and accept the **Bluetooth** permission *(and **Location** on Android 8–11, which Android requires to detect Bluetooth devices)*.
+   - In the **`BT`** tab, tap your headset to connect and start viewing your brainwaves! *(Plug in **stereo headphones** before using the **`Transe`** tab.)*
+
 <details>
 <summary><strong>📖 Detailed Documentation (Features, Architecture, Build & Safety)</strong></summary>
 
@@ -147,6 +164,33 @@ cd my_brain_live
 
 </details>
 
+### Contributing
+
+Contributions are very welcome — whether it's bug fixes, support for new EEG headsets, translations, UI polish, or scientific/signal-processing improvements!
+
+1. **Fork** the repository using the **Fork** button at the top right of this GitHub page.
+2. **Clone** your fork locally:
+   ```bash
+   git clone https://github.com/<your-username>/my_brain_live.git
+   cd my_brain_live
+   ```
+3. **Create a dedicated branch** for your change:
+   ```bash
+   git checkout -b feat/my-improvement
+   ```
+4. **Make your changes** and check that the app compiles cleanly:
+   ```bash
+   ./gradlew :app:assembleDebug
+   ```
+5. **Commit** your work with a clear message and **push** your branch:
+   ```bash
+   git commit -m "Add support for ..."
+   git push origin feat/my-improvement
+   ```
+6. **Open a Pull Request** against the `main` branch, describing *what* you changed and *why* (screenshots are appreciated for UI changes).
+
+> 💡 For larger features or bug reports, feel free to open an **[Issue](https://github.com/quarkgluant/my_brain_live/issues)** first to discuss it. By submitting a Pull Request, you agree that your contribution will be distributed under the project's [PolyForm Noncommercial License 1.0.0](LICENSE).
+
 ### License
 
 This project is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** ([official text](https://polyformproject.org/licenses/noncommercial/1.0.0)).
@@ -191,6 +235,23 @@ Connectez votre casque EEG Bluetooth, observez vos ondes cérébrales en direct,
 | **MindWave Mobile 2** *(NeuroSky)* | Bluetooth Classic SPP (ThinkGear) | Électrode frontale `FP1` + clip de référence oreille `A1` |
 | **PLUX / BITalino Revolution BT** | Bluetooth Classic SPP / BLE | Emplacement 10–20 librement sélectionnable sur la carte cérébrale |
 | **Capteur EEG Bluetooth SPP générique** | Bluetooth Classic SPP | Électrode fronto-médiane `FPz` + clip de référence oreille `A1` |
+
+### Installer l'application (Sans compétences techniques)
+
+Vous n'avez **pas** besoin d'être développeur pour installer **My Brain Live** sur votre smartphone ou tablette Android (Android 8.0 ou plus récent).
+
+1. **Télécharger le fichier d'installation (`.apk`)**
+   - Depuis votre téléphone Android, ouvrez la page **[Releases](https://github.com/quarkgluant/my_brain_live/releases)** sur GitHub.
+   - Sous la dernière version, dépliez **Assets** et appuyez sur le fichier `.apk` pour le télécharger.  
+   *(Si aucun fichier `.apk` n'y est encore publié, vous pouvez le demander via un ticket dans [Issues](https://github.com/quarkgluant/my_brain_live/issues), ou consulter la section « Prérequis & Compilation » ci-dessous si quelqu'un peut vous le compiler.)*
+2. **Installer l'application sur le téléphone**
+   - Appuyez sur le fichier `.apk` une fois téléchargé (dans vos notifications ou via l'application **Fichiers / Téléchargements**).
+   - Comme l'application ne vient pas du Google Play Store, Android vous demande une autorisation : appuyez sur **Paramètres** → activez **Autoriser cette source**, puis revenez en arrière et appuyez sur **Installer**.
+   - Si *Google Play Protect* affiche un avertissement d'application non reconnue, appuyez sur **Plus de détails → Installer quand même**.
+3. **Connecter votre casque EEG**
+   - Allumez votre casque EEG et associez-le une première fois dans les **Paramètres → Bluetooth** de votre téléphone *(si un code PIN est demandé, essayez `0000` ou `1234`)*.
+   - Ouvrez **My Brain Live** et acceptez la permission **Bluetooth** *(ainsi que **Localisation** sur Android 8 à 11, exigée par Android pour détecter les appareils Bluetooth)*.
+   - Dans l'onglet **`BT`**, sélectionnez votre casque pour vous connecter et visualiser vos ondes cérébrales ! *(Branchez un **casque audio stéréo** avant d'utiliser l'onglet **`Transe`**.)*
 
 <details>
 <summary><strong>📖 Description détaillée (Écrans, Protocoles scientifiques, Architecture & Installation)</strong></summary>
@@ -290,6 +351,33 @@ cd my_brain_live
 - Pour le mode **Transe & Auto-Hypnose** : utilisez impérativement un **casque audio stéréo**, pratiquez assis ou allongé dans un endroit calme, **jamais** en conduisant ni en utilisant une machine, et abstenez-vous sans avis médical en cas d'antécédents d'épilepsie ou de troubles dissociatifs/psychotiques non suivis.
 
 </details>
+
+### Contribuer
+
+Les contributions sont les bienvenues — corrections de bugs, ajout de nouveaux casques EEG, traductions, améliorations d'interface ou de traitement du signal !
+
+1. **Forkez** le dépôt en cliquant sur le bouton **Fork** en haut à droite de cette page GitHub.
+2. **Clonez** votre fork sur votre machine :
+   ```bash
+   git clone https://github.com/<votre-pseudo>/my_brain_live.git
+   cd my_brain_live
+   ```
+3. **Créez une branche dédiée** à votre modification :
+   ```bash
+   git checkout -b feat/mon-amelioration
+   ```
+4. **Effectuez vos modifications** et vérifiez que le projet compile sans erreur :
+   ```bash
+   ./gradlew :app:assembleDebug
+   ```
+5. **Commitez** avec un message clair puis **poussez** votre branche :
+   ```bash
+   git commit -m "Ajoute le support de ..."
+   git push origin feat/mon-amelioration
+   ```
+6. **Ouvrez une Pull Request** vers la branche `main` en décrivant *ce qui* a été modifié et *pourquoi* (n'hésitez pas à joindre des captures d'écran pour les changements visuels).
+
+> 💡 Pour proposer une grosse évolution ou signaler un bug, ouvrez d'abord une **[Issue](https://github.com/quarkgluant/my_brain_live/issues)** pour en discuter. Toute contribution soumise via Pull Request est distribuée sous la licence du projet ([PolyForm Noncommercial License 1.0.0](LICENSE)).
 
 ### Licence
 
