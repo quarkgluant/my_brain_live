@@ -106,7 +106,7 @@ Every major scientific panel includes an interactive **Info (`i`)** dialog with 
 ### 3. Project Architecture
 
 ```text
-app/src/main/java/com/example/mybrainlive/
+app/src/main/java/io/github/quarkgluant/mybrainlive/
 ├── MainActivity.kt                  # Entry point hosting Compose UI
 ├── audio/
 │   ├── MeditationTonePlayer.kt      # Mono 432 Hz / 528 Hz biofeedback & pitch synth
@@ -319,7 +319,7 @@ Chaque module comporte un bouton d'aide **`i`** proposant des explications progr
 ### 3. Architecture du projet
 
 ```text
-app/src/main/java/com/example/mybrainlive/
+app/src/main/java/io/github/quarkgluant/mybrainlive/
 ├── MainActivity.kt                  # Activité principale hébergeant l'UI Compose
 ├── audio/
 │   ├── MeditationTonePlayer.kt      # Synthétiseur mono 432 Hz / 528 Hz (continu & carillon)

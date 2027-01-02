@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.mybrainlive"
+    namespace = "io.github.quarkgluant.mybrainlive"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.mybrainlive"
+        applicationId = "io.github.quarkgluant.mybrainlive"
         minSdk = 26
         targetSdk = 37
         versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 1
